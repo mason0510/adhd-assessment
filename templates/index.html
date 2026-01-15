@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADHD 自评问卷</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1a1a1a;
+            --paper: #faf9f7;
+            --cream: #f5f3ef;
+            --accent: #c4785a;
+            --accent-light: #d4917a;
+            --sage: #7a8b7a;
+            --slate: #5a6672;
+            --purple: #667eea;
+        }
+
+        * {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-card:nth-child(1) { animation-delay: 0.1s; }
+        .section-card:nth-child(2) { animation-delay: 0.2s; }
+        .section-card:nth-child(3) { animation-delay: 0.3s; }
+        .section-card:nth-child(4) { animation-delay: 0.4s; }
+        .section-card:nth-child(5) { animation-delay: 0.5s; }
+        .section-card:nth-child(6) { animation-delay: 0.6s; }
+        .section-card:nth-child(7) { animation-delay: 0.7s; }
+
+        .question-row {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--cream);
+            gap: 1rem;
+        }
+
+        .question-row:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            flex: 1;
+            font-size: 0.95rem;
+            color: var(--ink);
+            line-height: 1.6;
+        }
+
+        .question-number {
+            width: 28px;
+            height: 28px;
+            background: var(--cream);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--slate);
+            flex-shrink: 0;
+        }
+
+        .score-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .score-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--cream);
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--slate);
+            transition: all 0.2s ease;
+        }
+
+        .score-btn:hover {
+            border-color: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .score-btn.selected {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-bottom: 2px solid var(--cream);
+            background: transparent;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-bottom-color: var(--accent);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: white;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(196, 120, 90, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(196, 120, 90, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--purple) 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        .score-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: white;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--cream);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--slate);
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .progress-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+            z-index: 1000;
+        }
+
+        .header-bg {
+            background: linear-gradient(135deg, var(--purple) 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-indicator" id="progress"></div>
+
+    <div class="header-bg">
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">ADHD 自评问卷</h1>
+        <p class="text-white/80">成人注意力缺陷多动障碍自我评估</p>
+        <p class="text-white/60 text-sm mt-2">本问卷仅供参考，不能替代专业诊断</p>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 pb-12">
+        <form id="assessmentForm">
+            <!-- 基本信息 -->
+            <div class="section-card">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">基本信息</h2>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">姓名/昵称</label>
+                        <input type="text" name="name" class="text-input" placeholder="可选填">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-500 mb-1">年龄</label>
+                        <input type="number" name="age" class="text-input" placeholder="可选填">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 评分说明 -->
+            <div class="legend">
+                <span><strong>1</strong> = 完全不符合</span>
+                <span><strong>2</strong> = 偶尔符合</span>
+                <span><strong>3</strong> = 有时符合</span>
+                <span><strong>4</strong> = 经常符合</span>
+                <span><strong>5</strong> = 完全符合</span>
+            </div>
+
+            <!-- Part 1: 注意力与执行力 -->
+            <div class="section-card">
+                <h2 class="text-xl font-semibold mb-1" style="color: var(--accent);">Part 1</h2>
+                <h3 class="text-lg text-gray-600 mb-4">注意力与执行力</h3>
+
+                <div class="question-row">
+                    <span class="question-number">1</span>
+                    <span class="question-text">开始一个任务后，很难坚持到完成，经常中途去做别的事</span>
+                    <div class="score-buttons" data-name="q1_task_completion">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">2</span>
+                    <span class="question-text">经常在deadline前最后一刻才开始行动</span>
+                    <div class="score-buttons" data-name="q2_deadline">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">3</span>
+                    <span class="question-text">明知道该做某事，但就是无法让自己开始</span>
+                    <div class="score-buttons" data-name="q3_start_difficulty">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">4</span>
+                    <span class="question-text">做"无聊"的事情时，感觉身体里有一股躁动/焦虑</span>
+                    <div class="score-buttons" data-name="q4_restless">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">5</span>
+                    <span class="question-text">经常忘记约定、账单、重要日期等</span>
+                    <div class="score-buttons" data-name="q5_forget">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">6</span>
+                    <span class="question-text">很难按计划执行，总是临时改变</span>
+                    <div class="score-buttons" data-name="q6_plan_change">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 2: 刺激寻求 -->
+            <div class="section-card">
+                <h2 class="text-xl font-semibold mb-1" style="color: var(--accent);">Part 2</h2>
+                <h3 class="text-lg text-gray-600 mb-4">刺激寻求</h3>
+
+                <div class="question-row">
+                    <span class="question-number">7</span>
+                    <span class="question-text">喜欢高风险高回报的事情（赌博、炒币、极限运动等）</span>
+                    <div class="score-buttons" data-name="q7_high_risk">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">8</span>
+                    <span class="question-text">平淡的生活让你感到难以忍受</span>
+                    <div class="score-buttons" data-name="q8_boring_life">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">9</span>
+                    <span class="question-text">做决定时经常冲动，事后才后悔</span>
+                    <div class="score-buttons" data-name="q9_impulsive">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">10</span>
+                    <span class="question-text">需要新鲜感/刺激才能感到"活着"</span>
+                    <div class="score-buttons" data-name="q10_need_stimulation">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">11</span>
+                    <span class="question-text">曾经沉迷过某些东西（游戏/赌博/色情/购物等）</span>
+                    <div class="score-buttons" data-name="q11_addiction">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 3: 情绪与自我认知 -->
+            <div class="section-card">
+                <h2 class="text-xl font-semibold mb-1" style="color: var(--accent);">Part 3</h2>
+                <h3 class="text-lg text-gray-600 mb-4">情绪与自我认知</h3>
+
+                <div class="question-row">
+                    <span class="question-number">12</span>
+                    <span class="question-text">情绪波动大，容易从兴奋变成低落</span>
+                    <div class="score-buttons" data-name="q12_mood_swing">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">13</span>
+                    <span class="question-text">经常感到内疚、自责，觉得自己"应该更好"</span>
+                    <div class="score-buttons" data-name="q13_guilt">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">14</span>
+                    <span class="question-text">觉得自己有能力，但总是发挥不出来</span>
+                    <div class="score-buttons" data-name="q14_underperform">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">15</span>
+                    <span class="question-text">别人觉得你"聪明但不努力"或"浪费天赋"</span>
+                    <div class="score-buttons" data-name="q15_waste_talent">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">16</span>
+                    <span class="question-text">对自己的未来感到迷茫或焦虑</span>
+                    <div class="score-buttons" data-name="q16_future_anxiety">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 4: 工作与生活模式 -->
+            <div class="section-card">
+                <h2 class="text-xl font-semibold mb-1" style="color: var(--accent);">Part 4</h2>
+                <h3 class="text-lg text-gray-600 mb-4">工作与生活模式</h3>
+
+                <div class="question-row">
+                    <span class="question-number">17</span>
+                    <span class="question-text">讨厌固定时间上下班的工作</span>
+                    <div class="score-buttons" data-name="q17_hate_routine">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">18</span>
+                    <span class="question-text">在感兴趣的事情上可以极度专注（熬夜也不累）</span>
+                    <div class="score-buttons" data-name="q18_hyperfocus">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">19</span>
+                    <span class="question-text">对不感兴趣的事情完全无法集中注意力</span>
+                    <div class="score-buttons" data-name="q19_no_interest_no_focus">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">20</span>
+                    <span class="question-text">经常有很多"好点子"但很少真正执行</span>
+                    <div class="score-buttons" data-name="q20_ideas_no_action">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">21</span>
+                    <span class="question-text">房间/桌面经常很乱，但你知道东西在哪</span>
+                    <div class="score-buttons" data-name="q21_messy_but_know">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 5: 童年回顾 -->
+            <div class="section-card">
+                <h2 class="text-xl font-semibold mb-1" style="color: var(--accent);">Part 5</h2>
+                <h3 class="text-lg text-gray-600 mb-4">童年回顾</h3>
+
+                <div class="question-row">
+                    <span class="question-number">22</span>
+                    <span class="question-text">小时候被说过"聪明但坐不住"或"不专心"</span>
+                    <div class="score-buttons" data-name="q22_childhood_restless">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">23</span>
+                    <span class="question-text">小时候成绩波动大（有时很好有时很差）</span>
+                    <div class="score-buttons" data-name="q23_childhood_grades">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">24</span>
+                    <span class="question-text">小时候经常做白日梦/走神</span>
+                    <div class="score-buttons" data-name="q24_childhood_daydream">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+
+                <div class="question-row">
+                    <span class="question-number">25</span>
+                    <span class="question-text">小时候经常丢东西/忘带作业</span>
+                    <div class="score-buttons" data-name="q25_childhood_forget">
+                        <button type="button" class="score-btn" data-value="1">1</button>
+                        <button type="button" class="score-btn" data-value="2">2</button>
+                        <button type="button" class="score-btn" data-value="3">3</button>
+                        <button type="button" class="score-btn" data-value="4">4</button>
+                        <button type="button" class="score-btn" data-value="5">5</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 6: 补充问题 -->
+            <div class="section-card">
+                <h2 class="text-xl font-semibold mb-1" style="color: var(--accent);">Part 6</h2>
+                <h3 class="text-lg text-gray-600 mb-4">补充问题</h3>
+
+                <div class="mb-6">
+                    <label class="block text-sm text-gray-500 mb-2">26. 你一天中什么时候精力最好？</label>
+                    <input type="text" name="q26_best_time" class="text-input" placeholder="如：早上/下午/晚上/深夜">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm text-gray-500 mb-2">27. 你能连续专注工作多长时间？（不看手机/不走神）</label>
+                    <input type="text" name="q27_focus_duration" class="text-input" placeholder="如：15分钟/30分钟/1小时...">
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm text-gray-500 mb-2">28. 你最长的一次"心血来潮做某事"坚持了多久？</label>
+                    <input type="text" name="q28_longest_impulse" class="text-input" placeholder="如：3天/1周/1个月...">
+                </div>
+
+                <div>
+                    <label class="block text-sm text-gray-500 mb-2">29. 有没有什么事情你可以连续做几个小时不觉得累？</label>
+                    <input type="text" name="q29_flow_activity" class="text-input" placeholder="如：打游戏/写代码/看剧...">
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <div class="text-center mt-8">
+                <button type="submit" class="submit-btn" id="submitBtn">提交问卷</button>
+            </div>
+        </form>
+
+        <!-- 结果展示 -->
+        <div class="result-card" id="resultCard">
+            <h2 class="text-2xl font-bold mb-6">评估结果</h2>
+
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span>总分</span>
+                    <span class="text-2xl font-bold" id="totalScore">0</span>
+                    <span class="text-white/60">/ 125</span>
+                </div>
+                <div class="score-bar">
+                    <div class="score-fill" id="totalBar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4 mb-6">
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>注意力/执行力</span>
+                        <span id="part1Score">0</span>/30
+                    </div>
+                    <div class="score-bar"><div class="score-fill" id="part1Bar" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>刺激寻求</span>
+                        <span id="part2Score">0</span>/25
+                    </div>
+                    <div class="score-bar"><div class="score-fill" id="part2Bar" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>情绪认知</span>
+                        <span id="part3Score">0</span>/25
+                    </div>
+                    <div class="score-bar"><div class="score-fill" id="part3Bar" style="width: 0%"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>工作模式</span>
+                        <span id="part4Score">0</span>/25
+                    </div>
+                    <div class="score-bar"><div class="score-fill" id="part4Bar" style="width: 0%"></div></div>
+                </div>
+                <div class="md:col-span-2">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>童年症状</span>
+                        <span id="part5Score">0</span>/20
+                    </div>
+                    <div class="score-bar"><div class="score-fill" id="part5Bar" style="width: 0%"></div></div>
+                </div>
+            </div>
+
+            <div class="bg-white/10 rounded-lg p-4">
+                <h3 class="font-semibold mb-2">初步分析</h3>
+                <p id="analysisText" class="text-white/90"></p>
+            </div>
+
+            <p class="text-white/60 text-sm mt-4">* 本结果仅供参考，如需确诊请咨询专业医生</p>
+        </div>
+    </div>
+
+    <script>
+        // 评分按钮点击处理
+        document.querySelectorAll('.score-buttons').forEach(group => {
+            group.querySelectorAll('.score-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除同组其他按钮的选中状态
+                    group.querySelectorAll('.score-btn').forEach(b => b.classList.remove('selected'));
+                    // 添加当前按钮选中状态
+                    this.classList.add('selected');
+                    // 更新进度条
+                    updateProgress();
+                });
+            });
+        });
+
+        // 更新进度条
+        function updateProgress() {
+            const total = document.querySelectorAll('.score-buttons').length;
+            const answered = document.querySelectorAll('.score-btn.selected').length;
+            const percent = (answered / total) * 100;
+            document.getElementById('progress').style.width = percent + '%';
+        }
+
+        // 收集表单数据
+        function collectFormData() {
+            const data = {
+                name: document.querySelector('input[name="name"]').value,
+                age: parseInt(document.querySelector('input[name="age"]').value) || 0,
+                q26_best_time: document.querySelector('input[name="q26_best_time"]').value,
+                q27_focus_duration: document.querySelector('input[name="q27_focus_duration"]').value,
+                q28_longest_impulse: document.querySelector('input[name="q28_longest_impulse"]').value,
+                q29_flow_activity: document.querySelector('input[name="q29_flow_activity"]').value,
+            };
+
+            // 收集评分题目
+            document.querySelectorAll('.score-buttons').forEach(group => {
+                const name = group.dataset.name;
+                const selected = group.querySelector('.score-btn.selected');
+                data[name] = selected ? parseInt(selected.dataset.value) : 0;
+            });
+
+            return data;
+        }
+
+        // 表单提交
+        document.getElementById('assessmentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const data = collectFormData();
+
+            // 验证是否全部作答
+            const unanswered = document.querySelectorAll('.score-buttons').length -
+                             document.querySelectorAll('.score-btn.selected').length;
+            if (unanswered > 0) {
+                alert(`还有 ${unanswered} 道题未作答，请完成所有评分题目`);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = '提交中...';
+
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 显示结果
+                    showResult(result);
+                } else {
+                    alert('提交失败: ' + result.error);
+                }
+            } catch (err) {
+                alert('网络错误: ' + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交问卷';
+            }
+        });
+
+        // 显示结果
+        function showResult(result) {
+            const { scores, analysis } = result;
+
+            document.getElementById('totalScore').textContent = scores.total_score;
+            document.getElementById('part1Score').textContent = scores.part1_score;
+            document.getElementById('part2Score').textContent = scores.part2_score;
+            document.getElementById('part3Score').textContent = scores.part3_score;
+            document.getElementById('part4Score').textContent = scores.part4_score;
+            document.getElementById('part5Score').textContent = scores.part5_score;
+            document.getElementById('analysisText').textContent = analysis;
+
+            // 动画显示进度条
+            setTimeout(() => {
+                document.getElementById('totalBar').style.width = (scores.total_score / 125 * 100) + '%';
+                document.getElementById('part1Bar').style.width = (scores.part1_score / 30 * 100) + '%';
+                document.getElementById('part2Bar').style.width = (scores.part2_score / 25 * 100) + '%';
+                document.getElementById('part3Bar').style.width = (scores.part3_score / 25 * 100) + '%';
+                document.getElementById('part4Bar').style.width = (scores.part4_score / 25 * 100) + '%';
+                document.getElementById('part5Bar').style.width = (scores.part5_score / 20 * 100) + '%';
+            }, 100);
+
+            // 显示结果卡片
+            const resultCard = document.getElementById('resultCard');
+            resultCard.classList.add('show');
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
